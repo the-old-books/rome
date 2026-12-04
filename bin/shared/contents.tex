@@ -1,0 +1,24 @@
+% We's contents -> section -> chapter -> verse navigation.
+\usepackage{multicol}
+\definecolor{ContentsLinkColor}{RGB}{0,70,170}
+\ifnum\LogosMonochrome=1\colorlet{ContentsLinkColor}{black}\fi
+\DeclareRobustCommand{\TableOfContentsLink}[1]{%
+  \hyperlink{tableofcontents}{#1}}
+\newcommand{\LogosContentsEntry}[2]{%
+  \par\noindent\hyperlink{#1}{\textcolor{ContentsLinkColor}{#2}}\par}
+\newenvironment{LogosContentsLinks}{%
+  \begin{multicols}{2}\raggedright
+  \setlength{\parskip}{0.45\baselineskip}%
+}{\end{multicols}}
+\newcommand{\LogosSectionHeading}[2]{%
+  \clearpage
+  \chapter*{\centering\hypertarget{#1}{\TableOfContentsLink{#2}}}%
+  \pdfbookmark[0]{#2}{#1}%
+  \markboth{#2}{#2}}
+\newcommand{\LogosContentsPage}{%
+  \chapter*{\hypertarget{tableofcontents}{Contents}}%
+  \pdfbookmark[0]{Contents}{logos-contents}%
+  \markboth{Contents}{Contents}%
+  \begin{LogosContentsLinks}
+  \directlua{logoscontents.contents()}%
+  \end{LogosContentsLinks}\clearpage}

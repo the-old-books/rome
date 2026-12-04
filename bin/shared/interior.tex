@@ -1,0 +1,216 @@
+% Shared interior: the book master supplies title, language, font, and content.
+\documentclass[11pt,twoside,openany]{book}
+\ifdefined\LogosWidth\else\def\LogosWidth{7in}\fi
+\ifdefined\LogosHeight\else\def\LogosHeight{10in}\fi
+\ifdefined\LogosIncludeCover\else\def\LogosIncludeCover{1}\fi
+\ifdefined\LogosPartial\else\def\LogosPartial{0}\fi
+\ifdefined\LogosContentFile\else\def\LogosContentFile{content.tex}\fi
+\ifdefined\VolumeTitle\else\def\VolumeTitle{}\fi
+\ifdefined\LogosMonochrome\else\def\LogosMonochrome{0}\fi
+% Keep the authored third argument available for annotated editions.
+\ifdefined\LogosIncludeCommentary\else\def\LogosIncludeCommentary{0}\fi
+\usepackage[paperwidth=\LogosWidth,paperheight=\LogosHeight,
+  inner=0.95in,outer=0.65in,top=0.7in,bottom=0.75in,headheight=15pt]{geometry}
+\usepackage{fontspec}
+\setmainfont{FreeSerif}
+\newfontfamily\EnglishFont[SlantedFont=FreeSerif,SlantedFeatures={FakeSlant=0.2}]{FreeSerif}
+\ifnum\OriginalCJK=1
+  \usepackage{luatexja-fontspec}
+  \ltjsetparameter{jacharrange={-2,-3}}
+  \ifdefined\OriginalFontFile
+    \setmainjfont[Path=\OriginalFontDirectory,BoldFont=\OriginalFontFile]{\OriginalFontFile}
+  \else
+    \setmainjfont[Path=../bin/fonts/,BoldFont=NotoSerifCJKtc-Regular.otf]{NotoSerifCJKtc-Regular.otf}
+  \fi
+\fi
+\newfontfamily\BrahmiFont[Renderer=HarfBuzz,Script=Brahmi,Path=../bin/fonts/]{NotoSansBrahmi-Regular.ttf}
+\newfontfamily\CuneiformFont[Renderer=HarfBuzz,Path=../bin/fonts/]{NotoSansCuneiform-Regular.ttf}
+\newfontfamily\DevanagariFallback[Renderer=HarfBuzz,Script=Devanagari]{Noto Serif Devanagari}
+\newfontfamily\LatinFallback{FreeSerif}
+\newfontfamily\EnglishSymbols{DejaVu Sans}
+\newcommand{\brahmi}[1]{{\BrahmiFont #1}}
+\newcommand{\cuneiform}[1]{{\CuneiformFont #1}}
+\ifdefined\OriginalBrahmi\else\def\OriginalBrahmi{0}\fi
+\ifnum\OriginalBrahmi=1
+  \let\OriginalFont\BrahmiFont
+\else\ifnum\OriginalDevanagari=1
+  \newfontfamily\OriginalFont[Renderer=HarfBuzz,Script=Devanagari]{\OriginalFontName}
+\else
+  \ifdefined\OriginalFontFile
+    \newfontfamily\OriginalFont[Renderer=HarfBuzz,Path=\OriginalFontDirectory]{\OriginalFontFile}
+  \else
+    \newfontfamily\OriginalFont[Renderer=HarfBuzz]{\OriginalFontName}
+  \fi
+\fi
+\fi
+\usepackage{microtype}
+\usepackage{needspace}
+\usepackage{xcolor}
+\usepackage{luacolor}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usepackage{adjustbox}
+\usepackage{fancyhdr}
+\usepackage{emptypage}
+\usepackage[unicode,hidelinks]{hyperref}
+\input{../ld-logo.tex}
+\input{../bin/shared/cover-art.tex}
+% The light-theme \aB red in the parent master.tex.
+\definecolor{Redcolor}{RGB}{130,0,0}
+\colorlet{TextColor}{black}
+\colorlet{RuleColor}{black}
+\colorlet{CommentaryInk}{Redcolor}
+\ifnum\LogosMonochrome=1\colorlet{CommentaryInk}{black}\fi
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[LE,RO]{\small\thepage}
+\fancyhead[LO,RE]{\small\nouppercase{\rightmark}}
+\renewcommand{\headrulewidth}{0pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\setlength{\emergencystretch}{2em}
+\newcounter{VerseNumber}
+\newcounter{LogosPhysicalPages}
+\AddToHook{shipout/after}{\stepcounter{LogosPhysicalPages}}
+\input{../bin/shared/contents.tex}
+\newcommand{\ChapterHeading}[1]{\section*{#1}}
+\newcommand{\Chapter}[1]{%
+  \directlua{logoscontents.heading("\luaescapestring{#1}")}%
+  \par\Needspace{8\baselineskip}%
+  \ChapterHeading{\hypertarget{chapter.#1}{%
+    \hyperlink{\CurrentContentsTarget}{\CurrentChapterTitle}}}%
+  \def\CurrentChapter{#1}\setcounter{VerseNumber}{0}%
+  \setcounter{footnote}{0}%
+  \pdfbookmark[\CurrentChapterBookmarkLevel]{\CurrentChapterTitle}{chapter-#1}%
+  \markboth{\BookTitle\ #1}{\BookTitle\ #1}}
+\def\englishsize{\normalsize}
+\ifdefined\OriginalTextSize
+  \def\hebrewsize{\fontsize{\OriginalTextSize}{\OriginalLineHeight}\selectfont}
+\else
+  \def\hebrewsize{\normalsize}
+\fi
+\newcommand{\nl}{\ifhmode\unskip\newline\fi}
+\newcommand{\hP}[1]{{\OriginalFont\upshape\color{TextColor}#1\par}}
+\let\oP\hP
+\newcommand{\eP}[1]{{\EnglishFont\color{TextColor}%
+  \ifnum\LogosMonochrome=1\textsl{#1}\else\textup{#1}\fi\par}}
+\NewDocumentCommand{\aB}{O{l} +m}{{\EnglishFont\upshape\color{CommentaryInk}#2\par}}
+\let\cP\aB
+% Same column geometry and primitives as We's VerseEnglish/VerseHebrew.
+% These originals read left to right; the original still occupies the right.
+\newlength{\VerseGap}\setlength{\VerseGap}{0.75em}
+\newlength{\VerseRuleWidth}\setlength{\VerseRuleWidth}{0.2pt}
+\newlength{\VerseColWidth}
+\setlength{\VerseColWidth}{\dimexpr(\textwidth-2\VerseGap-\VerseRuleWidth)/2\relax}
+\newcommand{\VerseEnglishAtWidth}[2]{%
+  \begin{minipage}[t]{#1}\EnglishFont\englishsize\raggedright
+    \ifnum\LogosMonochrome=1\slshape\fi #2\par
+  \end{minipage}}
+\newcommand{\VerseHebrewAtWidth}[2]{%
+  \hbox to #1{\hss\vtop{\hsize=#1\rightskip=0pt plus 2em
+    \parindent=0pt\emergencystretch=3em\tolerance=9999
+    \OriginalFont\hebrewsize\upshape #2\par}}}
+\newcommand{\VerseEnglish}[1]{\VerseEnglishAtWidth{\VerseColWidth}{#1}}
+\newcommand{\VerseHebrew}[1]{\VerseHebrewAtWidth{\VerseColWidth}{#1}}
+\newcommand{\VerseColumnsShort}[2]{%
+  \noindent\VerseEnglish{#1}\hspace{\VerseGap}%
+  {\color{RuleColor}\vrule width\VerseRuleWidth}%
+  \hspace{\VerseGap}\VerseHebrew{#2}\par}
+% Long transmitted speeches and OCR paragraphs must still fit. Split the two
+% vertical lists at line boundaries, keeping English left and original right.
+\newbox\LogosEnglishBox\newbox\LogosOriginalBox
+\newbox\LogosEnglishPart\newbox\LogosOriginalPart
+\newdimen\LogosSliceHeight
+\newif\ifLogosColumnsPrepared
+\newcommand{\LogosPrepareColumns}[2]{%
+  \setbox\LogosEnglishBox=\vbox{\hsize=\VerseColWidth\EnglishFont\englishsize\raggedright
+    \ifnum\LogosMonochrome=1\slshape\fi #1\par}%
+  \setbox\LogosOriginalBox=\vbox{\hsize=\VerseColWidth\OriginalFont\hebrewsize\upshape
+    \rightskip=0pt plus 2em\emergencystretch=3em\tolerance=9999 #2\par}%
+  \LogosColumnsPreparedtrue}
+\newcommand{\LogosVerseSlices}{%
+  \ifdim\dimexpr\ht\LogosEnglishBox+\dp\LogosEnglishBox+\ht\LogosOriginalBox+\dp\LogosOriginalBox\relax>0pt
+    \LogosSliceHeight=\dimexpr\pagegoal-\pagetotal-2\baselineskip\relax
+    \ifdim\LogosSliceHeight>0.85\textheight\LogosSliceHeight=0.85\textheight\fi
+    \ifdim\LogosSliceHeight<4\baselineskip\newpage\LogosSliceHeight=0.85\textheight\fi
+    \setbox\LogosEnglishPart=\vsplit\LogosEnglishBox to\LogosSliceHeight
+    \setbox\LogosOriginalPart=\vsplit\LogosOriginalBox to\LogosSliceHeight
+    \noindent\hbox to\VerseColWidth{\vtop{\unvbox\LogosEnglishPart}\hss}%
+    \hspace{\VerseGap}{\color{RuleColor}\vrule width\VerseRuleWidth}%
+    \hspace{\VerseGap}\hbox to\VerseColWidth{\vtop{\unvbox\LogosOriginalPart}\hss}\par
+    \ifdim\dimexpr\ht\LogosEnglishBox+\dp\LogosEnglishBox+\ht\LogosOriginalBox+\dp\LogosOriginalBox\relax>0pt
+      \newpage\expandafter\LogosVerseSlices
+    \fi
+  \fi}
+\newcommand{\VerseColumns}[2]{%
+  \begingroup
+  \ifLogosColumnsPrepared\else\LogosPrepareColumns{#1}{#2}\fi
+  \ifdim\dimexpr\ht\LogosEnglishBox+\dp\LogosEnglishBox\relax>0.8\textheight
+    \LogosVerseSlices
+  \else\ifdim\dimexpr\ht\LogosOriginalBox+\dp\LogosOriginalBox\relax>0.8\textheight
+    \LogosVerseSlices
+  \else\VerseColumnsShort{#1}{#2}\fi\fi
+  \endgroup}
+\let\VerseBody\VerseColumns
+\newcommand{\VerseRule}{{\color{RuleColor}\hrule}}
+\newcommand{\VerseHeader}{%
+  % Equal padding around the text box centers its height and depth, not its baseline.
+  \VerseRule\vspace{0.525em}%
+  {\centering\large\hyperlink{chapter.\CurrentChapter}{%
+    \BookTitle\ \CurrentChapter:\theVerseNumber}\par}%
+  \vspace{0.525em}\VerseRule\vspace{0.3em}}
+% We's original / English / commentary slots, with the number generated here.
+\ExplSyntaxOn
+\NewDocumentCommand{\LogosCommentary}{+m}{
+  \tl_set:Nn \l_tmpa_tl {#1}
+  \tl_remove_all:Nn \l_tmpa_tl {\par}
+  \tl_if_blank:VF \l_tmpa_tl {
+    \par\vspace{0.8em}\begingroup\EnglishFont\upshape
+    \color{CommentaryInk}#1\par\endgroup
+  }
+}
+\ExplSyntaxOff
+\newcommand{\Verse}[3]{%
+  \stepcounter{VerseNumber}%
+  \par\addvspace{0.8em}\begingroup\color{TextColor}%
+  \LogosPrepareColumns{#2}{#1}%
+  \LogosSliceHeight=\dimexpr\ht\LogosEnglishBox+\dp\LogosEnglishBox\relax
+  \ifdim\dimexpr\ht\LogosOriginalBox+\dp\LogosOriginalBox\relax>\LogosSliceHeight
+    \LogosSliceHeight=\dimexpr\ht\LogosOriginalBox+\dp\LogosOriginalBox\relax
+  \fi
+  \ifdim\LogosSliceHeight>0.8\textheight\Needspace{6\baselineskip}%
+  \else\Needspace{\dimexpr\LogosSliceHeight+4\baselineskip\relax}\fi
+  \hypertarget{verse.\CurrentChapter:\theVerseNumber}{}%
+  \VerseHeader\VerseBody{#2}{#1}\endgroup
+  \ifnum\LogosIncludeCommentary=1\relax\LogosCommentary{#3}\fi%
+  \par\addvspace{0.8em}}
+\let\Sentence\Verse
+% Optional authored typography, loaded while fontspec is still in the preamble.
+\InputIfFileExists{preface/style.tex}{}{}
+\begin{document}
+\directlua{logoscontents = dofile("../bin/shared/contents.lua");
+  logoscontents.current = logoscontents.read("\luaescapestring{\LogosContentFile}")}
+\hypersetup{pdftitle={\BookTitle},pageanchor=false}
+\ifnum\LogosIncludeCover=1
+  \thispagestyle{empty}\LogosFrontCover\null\clearpage
+\fi
+\thispagestyle{empty}
+\vspace*{0.18\textheight}
+\begin{center}
+{\fontsize{38}{44}\selectfont\BookTitle\par}\vspace{1.5em}
+\ifx\VolumeTitle\empty\else{\Large\VolumeTitle\par}\vspace{1em}\fi
+\ifnum\LogosPartial=1
+\vspace{2em}{\large Incomplete source edition — reading proof}\par
+\fi
+\end{center}
+\vfill\null\clearpage
+\setcounter{page}{1}
+\hypersetup{pageanchor=true}
+\frontmatter
+\LogosContentsPage
+\mainmatter
+\input{\LogosContentFile}
+% The print interior must have an even page count; the cover is excluded there.
+\clearpage
+\ifodd\value{LogosPhysicalPages}\thispagestyle{empty}\null\clearpage\fi
+\end{document}

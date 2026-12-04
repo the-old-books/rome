@@ -1,0 +1,26 @@
+\documentclass{article}
+\input{book.tex}
+\input{\CoverDimensionsFile}
+\usepackage[paperwidth=\CoverSheetWidth,paperheight=\CoverSheetHeight,margin=0pt]{geometry}
+\usepackage{fontspec}
+\usepackage{graphicx}
+\usepackage[cmyk]{xcolor}
+\usepackage{tikz}
+\usepackage{adjustbox}
+\input{../ld-logo.tex}
+\input{../bin/shared/cover-art.tex}
+\pagestyle{empty}
+\begin{document}
+\begin{tikzpicture}[remember picture,overlay,x=1in,y=1in]
+  \fill[CoverBackground] (current page.south west) rectangle (current page.north east);
+  \coordinate (frontSW) at ([xshift=\CoverFrontLeft]current page.south west);
+  \LogosFrontAt{frontSW}{\CoverPanelWidthNumber}{\CoverTrimHeight}{\CoverBaselineNumber}
+  \ifnum\CoverShowSpine=1
+    \node[CoverForeground,rotate=90] at
+      ([xshift=\CoverSpineCenterX,yshift=0.5\paperheight]current page.south west)
+      {\LogosCoverFace\adjustbox{max height=\CoverSpineTextWidth,max width=0.78\paperheight}{\large\BookTitle}};
+  \fi
+  % The lower-right back panel is deliberately blank for the platform barcode.
+\end{tikzpicture}
+\null
+\end{document}

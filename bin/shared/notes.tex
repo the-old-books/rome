@@ -1,0 +1,15 @@
+% Ruled notes page for bindings whose minimum exceeds a short work's length.
+\documentclass[11pt]{article}
+\usepackage[paperwidth=\LogosWidth,paperheight=\LogosHeight,inner=0.95in,outer=0.65in,top=0.8in,bottom=0.75in]{geometry}
+\usepackage{fontspec}
+\setmainfont{FreeSerif}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\begin{document}
+{\Large Notes}\par\vspace{0.3in}
+\newcount\NotesRule\NotesRule=0
+\loop\ifnum\NotesRule<32
+\hrule height 0.2pt\vspace{0.18in}
+\advance\NotesRule by 1
+\repeat
+\end{document}

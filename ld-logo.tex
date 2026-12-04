@@ -1,0 +1,22 @@
+% Shared geometric LD mark.  Keep the artwork independent of font metrics and
+% leave its color unset so it inherits the surrounding text/TikZ color.
+%
+% Usage: \LD, \LD[height], or \LD[height][width].  Width defaults to 90% of
+% height; giving it explicitly makes the mark's aspect ratio independently
+% adjustable without changing its geometry.
+\ProvideDocumentCommand{\LD}{O{1em} o}{%
+  \IfNoValueTF{#2}
+    {\pgfmathsetlengthmacro{\LDWidth}{0.9*(#1)}}
+    {\pgfmathsetlengthmacro{\LDWidth}{#2}}%
+  \tikz[baseline=0pt,x=\LDWidth,y=#1]{%
+    % The normalized 1 x 1 box includes a narrow optical margin.  Each
+    % component is the same square-cornered L, with the second rotated by
+    % 180 degrees.
+    \path[use as bounding box] (0,0) rectangle (1,1);
+    \fill
+      (0.04,0.04) rectangle (0.18,0.96)
+      (0.04,0.04) rectangle (0.69,0.18)
+      (0.82,0.04) rectangle (0.96,0.96)
+      (0.31,0.82) rectangle (0.96,0.96);
+  }%
+}

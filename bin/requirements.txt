@@ -1,0 +1,7 @@
+# Tested versions for local text normalization and publishing.
+fonttools==4.67.0
+pypdf==6.21.2
+indic-transliteration==2.3.82
+requests==2.34.2
+beautifulsoup4==4.15.0
+lxml==6.1.3

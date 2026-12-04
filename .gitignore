@@ -1,0 +1,15 @@
+/build/
+/.cache/
+/.logos-cache.lock
+__pycache__/
+/rome-*/build/
+/rome-*/master*.pdf
+/rome-*/.logos.lock
+/rome-*/build-report.json.gz
+/rome-*/cover*.pdf
+/rome-*/pdf/*-volume-*.pdf
+/rome-*/ebook/*.epub
+/rome-*/pub/**/*.pdf
+/rome-*/pub/**/*-report.json*
+/rome-*/pub/**/*-manifest.json*
+/.archive/

@@ -1,0 +1,23 @@
+% Shared cover for the reading PDF and print wrap.
+\definecolor{CoverBackground}{cmyk}{0.22,0.10,0.00,0.88}
+\definecolor{CoverForeground}{cmyk}{0.00,0.03,0.09,0.09}
+\newcommand{\LogosCoverFace}{\fontfamily{lmr}\selectfont}
+\ifdefined\VolumeTitle\else\def\VolumeTitle{}\fi
+\newcommand{\LogosFrontAt}[4]{%
+  % #1 = southwest anchor; #2 = panel width; #3 = trim height; #4 = baseline
+  \begin{scope}[shift={(#1)}]
+    \pgfmathsetlengthmacro{\CoverTitleWidth}{0.78*#2*1in}
+    \draw[CoverForeground,line width=0.45pt]
+      (0.42*#2,#4+0.67*#3) -- (0.58*#2,#4+0.67*#3);
+    \node[CoverForeground,align=center,text width=\CoverTitleWidth,inner sep=0pt]
+      at (0.5*#2,#4+0.52*#3)
+      {\LogosCoverFace\fontsize{36}{44}\selectfont\BookTitle\par
+       \ifx\VolumeTitle\empty\else
+         \vspace{1.15em}{\fontsize{13}{17}\selectfont\VolumeTitle\par}%
+       \fi};
+  \end{scope}}
+\newcommand{\LogosFrontCover}{%
+  \begin{tikzpicture}[remember picture,overlay,x=1in,y=1in]
+    \fill[CoverBackground] (current page.south west) rectangle (current page.north east);
+    \LogosFrontAt{current page.south west}{\CoverTrimWidth}{\CoverTrimHeight}{0}
+  \end{tikzpicture}}

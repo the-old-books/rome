@@ -1,0 +1,16 @@
+\documentclass{article}
+\input{book.tex}
+\ifdefined\CoverTrimWidth\else\def\CoverTrimWidth{7}\fi
+\ifdefined\CoverTrimHeight\else\def\CoverTrimHeight{10}\fi
+\usepackage[paperwidth=\CoverTrimWidth in,paperheight=\CoverTrimHeight in,margin=0pt]{geometry}
+\usepackage{fontspec}
+\usepackage{graphicx}
+\usepackage[cmyk]{xcolor}
+\usepackage{tikz}
+\usepackage{adjustbox}
+\input{../ld-logo.tex}
+\input{../bin/shared/cover-art.tex}
+\pagestyle{empty}
+\begin{document}
+\LogosFrontCover\null
+\end{document}
