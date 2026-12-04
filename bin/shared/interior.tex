@@ -187,6 +187,7 @@
 \let\Sentence\Verse
 % Optional authored typography, loaded while fontspec is still in the preamble.
 \InputIfFileExists{preface/style.tex}{}{}
+\input{../bin/shared/script-history.tex}
 \begin{document}
 \directlua{logoscontents = dofile("../bin/shared/contents.lua");
   logoscontents.current = logoscontents.read("\luaescapestring{\LogosContentFile}")}
@@ -207,6 +208,7 @@
 \setcounter{page}{1}
 \hypersetup{pageanchor=true}
 \frontmatter
+\OldBooksScriptHistory
 \LogosContentsPage
 \mainmatter
 \input{\LogosContentFile}

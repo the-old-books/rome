@@ -1,20 +1,62 @@
-% Shared cover for the reading PDF and print wrap.
-\definecolor{CoverBackground}{cmyk}{0.22,0.10,0.00,0.88}
-\definecolor{CoverForeground}{cmyk}{0.00,0.03,0.09,0.09}
-\newcommand{\LogosCoverFace}{\fontfamily{lmr}\selectfont}
+% The Old Books series cover. The same panel sets the reader, front and wrap.
+\definecolor{CoverForeground}{HTML}{F5EFDF}
+\definecolor{CoverAccent}{HTML}{D4B77D}
+\definecolor{CoverDefault}{cmyk}{.52,.41,.48,.73}
+\definecolor{CoverChinese}{cmyk}{.60,.30,.50,.72}
+\definecolor{CoverEnglish}{cmyk}{.65,.45,.20,.72}
+\definecolor{CoverGreek}{cmyk}{.72,.40,.35,.70}
+\definecolor{CoverLatin}{cmyk}{.36,.70,.62,.72}
+\definecolor{CoverSanskrit}{cmyk}{.57,.64,.39,.70}
+\colorlet{CoverBackground}{CoverDefault}
+\ifdefined\OriginalLanguage
+  \def\CoverLanguageChinese{zh-Hant}
+  \def\CoverLanguageEnglish{ang}
+  \def\CoverLanguageGreek{grc}
+  \def\CoverLanguageLatin{la}
+  \def\CoverLanguageSanskrit{sa-Brah}
+  \ifx\OriginalLanguage\CoverLanguageChinese\colorlet{CoverBackground}{CoverChinese}\fi
+  \ifx\OriginalLanguage\CoverLanguageEnglish\colorlet{CoverBackground}{CoverEnglish}\fi
+  \ifx\OriginalLanguage\CoverLanguageGreek\colorlet{CoverBackground}{CoverGreek}\fi
+  \ifx\OriginalLanguage\CoverLanguageLatin\colorlet{CoverBackground}{CoverLatin}\fi
+  \ifx\OriginalLanguage\CoverLanguageSanskrit\colorlet{CoverBackground}{CoverSanskrit}\fi
+\fi
+
+\newfontface\LogosCoverFace{Latin Modern Roman}
+\newfontface\LogosCoverCaps{lmromancaps10-regular.otf}
+\IfFileExists{../bin/fonts/NotoSansCuneiform-Regular.ttf}{%
+  \newfontface\LogosCoverSigns[Path=../bin/fonts/]{NotoSansCuneiform-Regular.ttf}%
+}{%
+  \newfontface\LogosCoverSigns{Noto Sans Cuneiform}%
+}
 \ifdefined\VolumeTitle\else\def\VolumeTitle{}\fi
+\newcommand{\OldBooksSign}[1]{{\LogosCoverSigns\fontsize{#1}{#1}\selectfont 𒀭}}
 \newcommand{\LogosFrontAt}[4]{%
-  % #1 = southwest anchor; #2 = panel width; #3 = trim height; #4 = baseline
+  % Southwest anchor, panel width, trim height, and vertical bleed in inches.
   \begin{scope}[shift={(#1)}]
-    \pgfmathsetlengthmacro{\CoverTitleWidth}{0.78*#2*1in}
-    \draw[CoverForeground,line width=0.45pt]
-      (0.42*#2,#4+0.67*#3) -- (0.58*#2,#4+0.67*#3);
-    \node[CoverForeground,align=center,text width=\CoverTitleWidth,inner sep=0pt]
-      at (0.5*#2,#4+0.52*#3)
-      {\LogosCoverFace\fontsize{36}{44}\selectfont\BookTitle\par
+    \pgfmathsetlengthmacro{\CoverTitleWidth}{0.79*#2*1in}
+    \draw[CoverAccent!75!CoverBackground,line width=.45pt]
+      (0.058*#2,#4+0.045*#3) rectangle (0.942*#2,#4+0.955*#3);
+    \draw[CoverAccent!43!CoverBackground,line width=.25pt]
+      (0.068*#2,#4+0.052*#3) rectangle (0.932*#2,#4+0.948*#3);
+    \node[text=CoverForeground,inner sep=0pt] at (0.5*#2,#4+0.820*#3)
+      {\LogosCoverCaps\adjustbox{max width=\CoverTitleWidth}{%
+        \fontsize{43}{47}\selectfont The Old Books}};
+    \draw[CoverAccent,line width=.45pt]
+      (0.330*#2,#4+0.750*#3) -- (0.670*#2,#4+0.750*#3);
+    \node[text=CoverAccent,inner sep=0pt] at (0.5*#2,#4+0.594*#3)
+      {\OldBooksSign{118}};
+    \draw[CoverAccent!70!CoverBackground,line width=.4pt]
+      (0.430*#2,#4+0.459*#3) -- (0.570*#2,#4+0.459*#3);
+    \node[text=CoverForeground,align=center,text width=\CoverTitleWidth,inner sep=0pt]
+      at (0.5*#2,#4+0.358*#3)
+      {\LogosCoverFace\fontsize{36}{42}\selectfont\BookTitle\par
        \ifx\VolumeTitle\empty\else
-         \vspace{1.15em}{\fontsize{13}{17}\selectfont\VolumeTitle\par}%
+         \vspace{.6em}{\fontsize{14}{17}\selectfont\VolumeTitle\par}%
        \fi};
+    \node[text=CoverAccent,inner sep=0pt] at (0.5*#2,#4+0.173*#3)
+      {\LD[0.34in][0.265625in]};
+    \node[text=CoverForeground,inner sep=0pt] at (0.5*#2,#4+0.116*#3)
+      {\LogosCoverCaps\fontsize{12}{15}\selectfont Logos Demos};
   \end{scope}}
 \newcommand{\LogosFrontCover}{%
   \begin{tikzpicture}[remember picture,overlay,x=1in,y=1in]

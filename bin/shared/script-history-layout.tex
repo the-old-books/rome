@@ -1,0 +1,45 @@
+% Common setting for the series' historical script plates.
+\providecommand{\OldBooksScriptPath}{../bin/shared/}
+\definecolor{OldBooksPlateInk}{HTML}{28221D}
+\definecolor{OldBooksPlateAccent}{HTML}{793D2D}
+\definecolor{OldBooksPlateRule}{HTML}{CAB9A8}
+\newcommand{\OldBooksPlate}[4]{%
+  \clearpage
+  \thispagestyle{empty}%
+  \pdfbookmark[0]{#1}{old-books-script-history}%
+  \begingroup
+  \color{OldBooksPlateInk}%
+  \setlength{\parskip}{0pt}%
+  \setlength{\parindent}{0pt}%
+  \vspace*{.04\textheight}%
+  {\color{OldBooksPlateAccent}\rule{1.08in}{.7pt}}\par
+  \vspace{15pt}%
+  {\fontsize{34}{37}\selectfont\raggedright #1\par}%
+  \vspace{11pt}%
+  {\fontsize{12}{16}\selectfont\raggedright #2\par}%
+  \vspace{26pt}%
+  #3\par
+  \vfill
+  {\color{OldBooksPlateRule}\rule{\textwidth}{.45pt}}\par
+  \vspace{8pt}%
+  {\fontsize{10}{13}\selectfont\raggedright #4\par}%
+  \vspace*{.035\textheight}%
+  \endgroup
+  \clearpage
+}
+\newcommand{\OldBooksScriptLabel}[1]{%
+  {\small\scshape\color{OldBooksPlateAccent}#1}\par}
+\newcommand{\OldBooksScriptLine}[3]{%
+  \noindent\begin{minipage}[t]{.31\textwidth}%
+    \OldBooksScriptLabel{#1}%
+    {\footnotesize #2\par}%
+  \end{minipage}\hfill
+  \begin{minipage}[t]{.65\textwidth}%
+    {\fontsize{30}{37}\selectfont #3\par}%
+  \end{minipage}\par\vspace{13pt}%
+  {\color{OldBooksPlateRule}\rule{\textwidth}{.35pt}}\par\vspace{13pt}%
+}
+
+\newcommand{\OldBooksScriptVector}[2][.39in]{%
+  \includegraphics[height=#1,width=.65\textwidth,keepaspectratio]%
+    {\OldBooksScriptPath script-forms/#2.pdf}}

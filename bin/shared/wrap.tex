@@ -16,9 +16,15 @@
   \coordinate (frontSW) at ([xshift=\CoverFrontLeft]current page.south west);
   \LogosFrontAt{frontSW}{\CoverPanelWidthNumber}{\CoverTrimHeight}{\CoverBaselineNumber}
   \ifnum\CoverShowSpine=1
-    \node[CoverForeground,rotate=90] at
-      ([xshift=\CoverSpineCenterX,yshift=0.5\paperheight]current page.south west)
-      {\LogosCoverFace\adjustbox{max height=\CoverSpineTextWidth,max width=0.78\paperheight}{\large\BookTitle}};
+    \node[text=CoverAccent,inner sep=0pt] at
+      ([xshift=\CoverSpineCenterX,yshift=0.135\paperheight]current page.south west)
+      {\LD[\CoverSpineLogoHeight][\CoverSpineLogoWidth]};
+    \node[text=CoverForeground,rotate=90,inner sep=0pt] at
+      ([xshift=\CoverSpineCenterX,yshift=0.470\paperheight]current page.south west)
+      {\LogosCoverFace\adjustbox{max totalheight=\CoverSpineTextWidth,max width=0.45\paperheight}{\large\BookTitle}};
+    \node[text=CoverAccent,rotate=90,inner sep=0pt] at
+      ([xshift=\CoverSpineCenterX,yshift=0.820\paperheight]current page.south west)
+      {\LogosCoverCaps\adjustbox{max totalheight=\CoverSpineTextWidth,max width=0.18\paperheight}{The Old Books}};
   \fi
   % The lower-right back panel is deliberately blank for the platform barcode.
 \end{tikzpicture}
