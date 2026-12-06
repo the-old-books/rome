@@ -9,13 +9,14 @@ PDFS := $(BOOKS:%=build/%.pdf)
 REBUILDS := $(BOOKS:%=rebuild-%)
 DEST := $(DESTDIR)$(PREFIX)/share/doc/old-books/rome
 
-.PHONY: help open build rebuild install develop uninstall clean check $(BOOKS) $(REBUILDS)
+.PHONY: help open open-pdf pdf build rebuild install develop uninstall clean check $(BOOKS) $(REBUILDS)
 help:
 	@printf '%s\n' 'Books: $(BOOKS)' \
 	    'make BOOK opens its PDF; make rebuild-BOOK typesets the editable sources.' \
 	    'make build | check | install | develop | uninstall | clean'
 
-open: aeneid
+open open-pdf: aeneid
+pdf: build/aeneid.pdf
 build: $(PDFS)
 rebuild: $(REBUILDS)
 
