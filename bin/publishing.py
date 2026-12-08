@@ -761,8 +761,29 @@ def ebook(book, release=False, allow_partial=False, monochrome=False):
     temp = work / (book['slug'] + ('-bw' if monochrome else '') + '.epub')
     write_epub(files, temp)
     check_epub(temp)
-    copy_atomic(temp, directory / 'ebook' / temp.name)
-    print(f"{book['id']}: wrote {directory / 'ebook' / temp.name}", flush=True)
+    output = directory / 'ebook' / temp.name
+    copy_atomic(temp, output)
+    print(f"{book['id']}: wrote {output}", flush=True)
+    return output
+
+
+def stage_release(files, output):
+    output.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix='.publish-', dir=output) as staging:
+        for file in files:
+            shutil.copyfile(file, Path(staging) / file.name)
+        for file in files:
+            (Path(staging) / file.name).replace(output / file.name)
+            print(f"Staged {output / file.name}", flush=True)
+
+
+def publish(book, output, include_ebook=True):
+    action = 'kdp-paperback-vectorized'
+    print_book(book, action)
+    files = [HERE / name for name in plan(book, action)['outputs'] if name.endswith('-vectorized.pdf')]
+    if include_ebook:
+        files.append(ebook(book, release=True))
+    stage_release(files, output)
 
 
 def suite(book):

@@ -3,9 +3,10 @@ PYTHON ?= python3
 LOGOS := ../bin/logos.py
 ALLOW_PARTIAL ?= 0
 PRINT_PLAN ?= 0
+PUBLISH_EBOOK ?= 1
 FLAGS := $(if $(filter 1 true,$(ALLOW_PARTIAL)),--allow-partial,)
 PRINT_FLAGS := $(FLAGS) $(if $(filter 1 true,$(PRINT_PLAN)),--plan,)
-.PHONY: help fetch import normalize validate status doctor plan pdf cover ebook ebook-release ebook-check kdp lulu clean clean-all test suite bw pdf-bw cover-bw ebook-bw ebook-release-bw ebook-check-bw
+.PHONY: help fetch import normalize validate status doctor plan pdf cover ebook ebook-release ebook-check publish kdp lulu clean clean-all test suite bw pdf-bw cover-bw ebook-bw ebook-release-bw ebook-check-bw
 help:
 	@$(PYTHON) $(LOGOS) help $(BOOK)
 fetch:
@@ -24,6 +25,8 @@ plan:
 	$(PYTHON) $(LOGOS) kdp $(BOOK) --plan
 pdf cover ebook ebook-release ebook-check suite:
 	$(PYTHON) $(LOGOS) $@ $(BOOK) $(FLAGS)
+publish:
+	$(PYTHON) $(LOGOS) publish $(BOOK) $(if $(filter 1,$(PUBLISH_EBOOK)),,--print-only)
 kdp lulu:
 	$(PYTHON) $(LOGOS) $@ $(BOOK) $(PRINT_FLAGS)
 kdp-% lulu-%:

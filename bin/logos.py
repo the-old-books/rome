@@ -72,7 +72,10 @@ Explicit artifact builds (only run when requested):
   make bhagavad-gita-ebook / bhagavad-gita-ebook-release
   make bhagavad-gita-ebook-check
 
-Inside a book directory use make pdf, cover, kdp, lulu, ebook, etc.
+Inside a book directory, make publish stages vectorized KDP files and a
+validated EPUB in the collection's runtime directory. Set PUBLISH_EBOOK=0
+for print only. Collection roots expose make BOOK-publish and BOOK-ebook.
+Use make pdf, cover, kdp, lulu, or ebook for individual formats.
 PRINT_PLAN=1 resolves print paths only. ALLOW_PARTIAL=1 permits a labeled
 reading PDF/EPUB of an aligned fragment; print/release still requires a whole
 work. Long works use balanced chapter-bounded print volumes. No uploads.
@@ -168,7 +171,11 @@ def perform(action, book, args):
             elif action == 'cover':
                 publishing.cover(book, args.monochrome)
             elif action in ('ebook', 'ebook-release'):
-                publishing.ebook(book, action == 'ebook-release', args.allow_partial, args.monochrome)
+                artifact = publishing.ebook(book, action == 'ebook-release', args.allow_partial, args.monochrome)
+                if args.output_dir is not None:
+                    publishing.stage_release([artifact], args.output_dir)
+            elif action == 'publish':
+                publishing.publish(book, args.output_dir or HERE / 'runtime', include_ebook=not args.print_only)
             elif action == 'ebook-check':
                 publishing.check_epub(directory / 'ebook' / (book['slug'] + ('-bw' if args.monochrome else '') + '.epub'))
             elif action == 'plan' or action.startswith(('kdp', 'lulu')):
@@ -187,6 +194,8 @@ def main(argv=None):
     parser.add_argument('--plan', action='store_true')
     parser.add_argument('--allow-partial', action='store_true')
     parser.add_argument('--monochrome', action='store_true', help='Slanted black English, upright black commentary; grayscale cover. Print ink follows binding.')
+    parser.add_argument('--output-dir', type=Path, help='Stage the EPUB or publication files in this directory')
+    parser.add_argument('--print-only', action='store_true', help='Build a print-only publication')
     parser.add_argument('--corpus', help='Reviewed schema=1 JSON or JSON.gz corpus to import; never infers alignment')
     parser.add_argument('--debug', action='store_true', help='Include tracebacks for expected build failures')
     args = parser.parse_args(argv)
@@ -211,6 +220,8 @@ def main(argv=None):
         selected = books(args.book)
     except ValueError as error:
         parser.error(str(error))
+    if args.action == 'publish' and len(selected) != 1:
+        parser.error('Select one book to publish.')
     for index, book in enumerate(selected, 1):
         started = time.monotonic()
         print(f"[{index}/{len(selected)}] {book['id']}: {args.action} starting", flush=True)
