@@ -43,12 +43,13 @@
         \fontsize{43}{47}\selectfont The Old Books}};
     \draw[CoverAccent,line width=.45pt]
       (0.330*#2,#4+0.750*#3) -- (0.670*#2,#4+0.750*#3);
-    \node[text=CoverAccent,inner sep=0pt] at (0.5*#2,#4+0.594*#3)
-      {\OldBooksSign{118}};
+    % Clear the center band occupied by the KDP proof watermark.
+    \node[text=CoverAccent,inner sep=0pt] at (0.5*#2,#4+0.635*#3)
+      {\OldBooksSign{104}};
     \draw[CoverAccent!70!CoverBackground,line width=.4pt]
-      (0.430*#2,#4+0.459*#3) -- (0.570*#2,#4+0.459*#3);
+      (0.430*#2,#4+0.449*#3) -- (0.570*#2,#4+0.449*#3);
     \node[text=CoverForeground,align=center,text width=\CoverTitleWidth,inner sep=0pt]
-      at (0.5*#2,#4+0.358*#3)
+      at (0.5*#2,#4+0.343*#3)
       {\LogosCoverFace\fontsize{36}{42}\selectfont\BookTitle\par
        \ifx\VolumeTitle\empty\else
          \vspace{.6em}{\fontsize{14}{17}\selectfont\VolumeTitle\par}%
